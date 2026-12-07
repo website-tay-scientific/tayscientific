@@ -7,7 +7,7 @@ export const SOURCE_NAMES: Record<string, string> = {
 
 export const PAGE_NAMES: Record<string, string> = {
   "/": "Home", "/products": "All products", "/brands": "Brands", "/services": "Services", "/events": "Events",
-  "/careers": "Careers", "/cart": "Quote cart", "/enquiry": "Enquiry form", "/check-service": "Check Service", "/service-report": "Service reports",
+  "/careers": "Careers", "/contact": "Contact", "/cart": "Quote cart", "/enquiry": "Enquiry form", "/check-service": "Check Service", "/service-report": "Service reports",
 };
 
 export const ACTION_NAMES: Record<string, string> = {

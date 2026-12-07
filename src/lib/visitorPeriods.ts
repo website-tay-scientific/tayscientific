@@ -1,8 +1,7 @@
 /** Day / week / month / year periods for the admin "Website visitors" page (Malaysia dates, weeks start Monday). */
 export type PeriodKind = "day" | "week" | "month" | "year";
-export const PERIODS: { kind: PeriodKind; label: string }[] = [
-  { kind: "day", label: "Day" }, { kind: "week", label: "Week" }, { kind: "month", label: "Month" }, { kind: "year", label: "Year" },
-];
+/** Tabs on the Website visitors page. Only the current month is kept in the database, so only Day and Week. */
+export const PERIODS: { kind: PeriodKind; label: string }[] = [{ kind: "day", label: "Day" }, { kind: "week", label: "Week" }];
 
 export type Period = {
   kind: PeriodKind;
@@ -23,15 +22,17 @@ export const todayMY = () => new Date(Date.now() + 8 * 3600_000).toISOString().s
 // Date helpers on plain YYYY-MM-DD strings (UTC maths, so no time-zone surprises)
 const d = (s: string) => new Date(s + "T00:00:00Z");
 const s = (x: Date) => x.toISOString().slice(0, 10);
+/** First day of the current month: visitor records before this are emailed as a report and deleted. */
+export const keptFrom = () => todayMY().slice(0, 8) + "01";
 export const addDays = (str: string, n: number) => { const x = d(str); x.setUTCDate(x.getUTCDate() + n); return s(x); };
 const daysBetween = (a: string, b: string) => Math.round((d(b).getTime() - d(a).getTime()) / 86_400_000);
 const fmt = (str: string, withYear = true) => { const x = d(str); return `${x.getUTCDate()} ${MONTHS[x.getUTCMonth()].slice(0, 3)}${withYear ? " " + x.getUTCFullYear() : ""}`; };
 
 export function readPeriod(sp: Record<string, string | string[] | undefined>): { kind: PeriodKind; anchor: string } {
   const p = typeof sp.p === "string" ? sp.p : "";
-  const kind: PeriodKind = (["day", "week", "month", "year"] as const).includes(p as PeriodKind) ? (p as PeriodKind) : "week";
+  const kind: PeriodKind = p === "day" ? "day" : "week";
   const a = typeof sp.d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.d) && !isNaN(d(sp.d).getTime()) ? sp.d : todayMY();
-  return { kind, anchor: a > todayMY() ? todayMY() : a };
+  return { kind, anchor: a > todayMY() ? todayMY() : a < keptFrom() ? keptFrom() : a };
 }
 
 export function periodFor(kind: PeriodKind, anchor: string): Period {

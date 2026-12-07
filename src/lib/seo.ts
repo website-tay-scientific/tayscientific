@@ -37,7 +37,7 @@ export function organizationSchema() {
       email: b.email,
       address: i === 0
         ? { "@type": "PostalAddress", streetAddress: "No. 6, Jalan Mutiara 4, Taman Perindustrian Plentong", addressLocality: "Masai", postalCode: "81750", addressRegion: "Johor", addressCountry: "MY" }
-        : { "@type": "PostalAddress", streetAddress: "Lot 3, Block C, Ground Floor & 1st Floor, Lorong Buah Salak 4, Hiong Tiong Industrial Centre, Mile 7, Jalan Tuaran", addressLocality: "Inanam", postalCode: "88450", addressRegion: "Sabah", addressCountry: "MY" },
+        : { "@type": "PostalAddress", streetAddress: "Lot 3, Block C, Ground Floor & 1st Floor, Lorong Buah Salak 3A, Hiong Tiong Industrial Centre, Mile 7, Jalan Tuaran", addressLocality: "Inanam", postalCode: "88450", addressRegion: "Sabah", addressCountry: "MY" },
       openingHoursSpecification: [{
         "@type": "OpeningHoursSpecification",
         dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],

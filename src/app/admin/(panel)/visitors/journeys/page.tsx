@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { addDays, todayMY } from "@/lib/visitorPeriods";
+import { addDays, keptFrom, todayMY } from "@/lib/visitorPeriods";
 import { ACTION_NAMES, DEVICE_NAMES, SOURCE_NAMES, pageName, slugsIn } from "@/lib/visitorLabels";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +31,7 @@ function stepStyle(type: string) {
 export default async function JourneysPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
   const today = todayMY();
-  const oldest = addDays(today, -90);
+  const oldest = keptFrom();   // only this month is kept
   let to = isDate(sp.to) && sp.to <= today ? sp.to : today;
   let from = isDate(sp.from) ? sp.from : addDays(to, -6);
   if (from < oldest) from = oldest;
@@ -69,9 +69,8 @@ export default async function JourneysPage({ searchParams }: { searchParams: Pro
   };
   const ranges = [
     { label: "Today", from: today, to: today },
-    { label: "Last 7 days", from: addDays(today, -6), to: today },
-    { label: "Last 30 days", from: addDays(today, -29), to: today },
-    { label: "Last 90 days", from: oldest, to: today },
+    { label: "Last 7 days", from: addDays(today, -6) < oldest ? oldest : addDays(today, -6), to: today },
+    { label: "This month", from: oldest, to: today },
   ];
   const pages = Math.max(1, Math.ceil(result.total / PER_PAGE));
 
@@ -160,7 +159,7 @@ export default async function JourneysPage({ searchParams }: { searchParams: Pro
       )}
 
       <p className="mt-6 text-xs text-slate">
-        Only the last 90 days can be viewed. No names, emails, phone numbers or what visitors type in forms are stored, and journeys are
+        Only this month can be viewed (each month's records are deleted after its report is emailed). No names, emails, phone numbers or what visitors type in forms are stored, and journeys are
         never linked to a quotation or enquiry. Someone who comes back on another day appears as a new visitor.
       </p>
     </>

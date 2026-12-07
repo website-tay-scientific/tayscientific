@@ -14,6 +14,8 @@ export const company = {
   enquiryEmails:["sales2@tayscientific.com.my", "yihong.tan@tayscientific.com.my", "jacqie@tayscientific.com.my"],
   // Quotation requests from the quote cart are emailed to all of these (also saved in Admin → Quotations)
   quotationEmails: ["sales2@tayscientific.com.my", "yihong.tan@tayscientific.com.my", "jacqie@tayscientific.com.my"],
+  // Monthly "Website visitors" report is emailed to these when each month ends (Admin → Website visitors)
+  visitorReportEmails: ["yihong.tan@tayscientific.com.my", "jacqie@tayscientific.com.my"],
   phone: "+607-353 9250",
   phone2: "+607-353 9255",
   whatsapp: "60187790021", // WhatsApp 018-779 0021: country code + number, no "+" or spaces
@@ -30,7 +32,7 @@ export const company = {
     },
     {
       name: "Sabah",
-      address: "Lot 3, Block C, Ground Floor & 1st Floor, Lorong Buah Salak 4, Hiong Tiong Industrial Centre, Mile 7, Jalan Tuaran, 88450 Inanam, Sabah",
+      address: "Lot 3, Block C, Ground Floor & 1st Floor, Lorong Buah Salak 3A, Hiong Tiong Industrial Centre, Mile 7, Jalan Tuaran, 88450 Inanam, Sabah",
       phones: ["+6088-424 719", "+6088-423 732"],
       email: "kksales@tayscientific.com.my",
       hours: "Mon – Fri, 8:00 am – 5:00 pm",

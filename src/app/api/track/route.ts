@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import {
   BROWSER_ACTIONS, cleanPath, cleanSearch, cleanSlug, clientIp, deviceOf, isBot, isStaffRequest, recordVisitAction, sourceOf, visitorCode,
 } from "@/lib/visits";
+import { maybeRunMonthlyVisitorReport } from "@/lib/visitorReport";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -45,6 +46,7 @@ export async function POST(req: Request) {
       p_path: path, p_visitor: visitorCode(clientIp(req.headers), ua, secret), p_device: deviceOf(ua), p_source: source ?? "",
     });
     if (error) console.error("Visitor counter: run supabase-new-project-9-visitor-stats.sql", error.message);
+    else maybeRunMonthlyVisitorReport();   // when a month has ended, email its report (once) in the background
   } catch (e) {
     console.error("Visitor counter:", e);
   }

@@ -70,7 +70,7 @@ export const REPORT_LETTERHEAD = {
   name: "TAY SCIENTIFIC INSTRUMENTS SDN BHD",
   regNo: "197901000468 (44730-H)",
   hq: { label: "HQ", address: "No. 6, Jalan Mutiara 4, Taman Perindustrian Plentong, 81750 Masai, Johor.", tel: "+607- 353 9250", email: "service@tayscientific.com.my" },
-  branch: { label: "Sabah Branch", address: "Lot 3, Block C, Lorong Buah Salak 4, 88450 Hiong Tiong Industrial Centre, Mile 7, Jalan Tuaran, Inaman Sabah.", tel: "+608-842 4719", email: "kkservice@tayscientific.com.my" },
+  branch: { label: "Sabah Branch", address: "Lot 3, Block C, Lorong Buah Salak 3A, 88450 Hiong Tiong Industrial Centre, Mile 7, Jalan Tuaran, Inaman Sabah.", tel: "+608-842 4719", email: "kkservice@tayscientific.com.my" },
   formVersion: "SR V2.0",
 };
 

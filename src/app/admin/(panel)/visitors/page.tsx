@@ -2,9 +2,11 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getAdminAccess } from "@/lib/adminAccess";
 import PeriodPicker from "./PeriodPicker";
+import EmailReportButton from "./EmailReportButton";
+import { reportRecipients } from "@/lib/visitorReport";
 import { DEVICE_NAMES, SOURCE_NAMES, pageName, slugsIn } from "@/lib/visitorLabels";
 import {
-  PERIODS, addDays, change, comparisonRange, myDayStart, nextAnchor, periodFor, previousAnchor, readPeriod, todayMY, type Period,
+  PERIODS, addDays, change, comparisonRange, keptFrom, myDayStart, nextAnchor, periodFor, previousAnchor, readPeriod, todayMY, type Period,
 } from "@/lib/visitorPeriods";
 
 export const dynamic = "force-dynamic";
@@ -149,7 +151,12 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
     actions(supabase, p.from, p.to),
     actions(supabase, cmp.from, cmp.to),
   ]);
-  const before = sameAsPrev ? prevFull.data : cmpStats?.data ?? null;
+  // Only this month's records are kept: no comparison when the period before reaches into last month (it was deleted)
+  const kept = keptFrom();
+  const canCompare = cmp.from >= kept;
+  const before = !canCompare ? null : sameAsPrev ? prevFull.data : cmpStats?.data ?? null;
+  const actBeforeShown = canCompare ? actBefore : null;
+  const prevChart = prev.from >= kept ? prevFull.data : null;
 
   const link = (k: string, d: string) => `/admin/visitors?p=${k}&d=${d}`;
   const nxt = nextAnchor(p);
@@ -181,11 +188,15 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
           <h1 className="text-4xl font-bold">Website visitors</h1>
           <p className="mt-1 text-slate">How many people visit the website, which pages they open and where they come from.</p>
+          <p className="mt-1 text-sm text-slate">
+            Only this month is kept. When the month ends, its report is emailed to {reportRecipients().join(", ")} and the month&apos;s visitor records are deleted to save space.
+          </p>
         </div>
+        <EmailReportButton to={reportRecipients()} />
       </div>
 
       {/* Day / Week / Month / Year, and previous / next */}
@@ -199,8 +210,9 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
           ))}
         </nav>
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={link(kind, previousAnchor(p))} className="btn-line px-3" aria-label="Previous period">‹</Link>
-          <PeriodPicker kind={kind} anchor={anchor} today={todayMY()}
+          {prev.to >= kept ? <Link href={link(kind, previousAnchor(p))} className="btn-line px-3" aria-label="Previous period">‹</Link>
+            : <span className="btn-line cursor-not-allowed px-3 opacity-40" aria-hidden="true">‹</span>}
+          <PeriodPicker kind={kind} anchor={anchor} today={todayMY()} min={kept}
             note={[p.isCurrent ? { day: "Today", week: "This week", month: "This month", year: "This year" }[kind] : "", kind === "week" ? p.title : ""].filter(Boolean).join(" · ")} />
           {nxt ? <Link href={link(kind, nxt)} className="btn-line px-3" aria-label="Next period">›</Link>
             : <span className="btn-line cursor-not-allowed px-3 opacity-40" aria-hidden="true">›</span>}
@@ -217,7 +229,7 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
       <h2 className="mt-6 text-lg font-bold">What visitors did</h2>
       {actNow ? (
         <div className="mt-2 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <Metric label="Added to quote cart" now={c("add_to_cart", actNow)} before={actBefore ? c("add_to_cart", actBefore) : null} vs={cmp.label} />
+          <Metric label="Added to quote cart" now={c("add_to_cart", actNow)} before={actBeforeShown ? c("add_to_cart", actBeforeShown) : null} vs={cmp.label} />
           <div className="rounded-xl border border-line bg-white p-4 sm:p-5">
             <p className="text-sm text-slate">Quote cart → sent quotation</p>
             <p className="mt-1 text-2xl font-bold sm:text-3xl">{rate === null ? "–" : `${rate}%`}</p>
@@ -225,8 +237,8 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
               {actNow.cart_visitors === 0 ? "Nobody added to the quote cart yet." : `${actNow.cart_then_sent} of ${actNow.cart_visitors} visitors who added products sent the quotation request.`}
             </p>
           </div>
-          <Metric label="Clicked WhatsApp" now={c("whatsapp", actNow)} before={actBefore ? c("whatsapp", actBefore) : null} vs={cmp.label} />
-          <Metric label="Clicked phone or email" now={c("phone", actNow) + c("email", actNow)} before={actBefore ? c("phone", actBefore) + c("email", actBefore) : null} vs={cmp.label} />
+          <Metric label="Clicked WhatsApp" now={c("whatsapp", actNow)} before={actBeforeShown ? c("whatsapp", actBeforeShown) : null} vs={cmp.label} />
+          <Metric label="Clicked phone or email" now={c("phone", actNow) + c("email", actNow)} before={actBeforeShown ? c("phone", actBefore) + c("email", actBefore) : null} vs={cmp.label} />
         </div>
       ) : (
         <p className="mt-2 rounded-xl border border-line bg-white p-5 text-sm text-slate">
@@ -246,7 +258,7 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
       )}
 
       <div className="mt-6">
-        <Chart p={p} now={s} before={prevFull.data} nowName={p.isCurrent ? { day: "Today", week: "This week", month: "This month", year: "This year" }[kind] : p.title} beforeName={p.isCurrent ? { day: "Yesterday", week: "Last week", month: "Last month", year: "Last year" }[kind] : prev.title} />
+        <Chart p={p} now={s} before={prevChart} nowName={p.isCurrent ? { day: "Today", week: "This week", month: "This month", year: "This year" }[kind] : p.title} beforeName={p.isCurrent ? { day: "Yesterday", week: "Last week", month: "Last month", year: "Last year" }[kind] : prev.title} />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
@@ -280,7 +292,8 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
       <p className="mt-6 text-xs text-slate">
         Visitors = different people per day (someone who visits on 3 days counts 3 times). Page views = every page opened.
         Staff signed in to the admin and search-engine robots are not counted. No cookies or personal details are stored.
-        {p.isCurrent && kind !== "day" && " While a period is still running, it is compared with the same days of the period before."}
+        {p.isCurrent && kind !== "day" && canCompare && " While a period is still running, it is compared with the same days of the period before."}
+        {!canCompare && " No comparison is shown when the period before is in last month (last month's records were emailed and deleted)."}
       </p>
     </>
   );
